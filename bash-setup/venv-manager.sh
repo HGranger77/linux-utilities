@@ -33,3 +33,31 @@ function vrm() {
         fi
         rm -rf -- ~/.virtualenvs/"$1"
 }
+
+# Tab completion: environment names for vs and vrm
+function _venv_names() {
+        COMPREPLY=()
+        [[ $COMP_CWORD -eq 1 ]] || return 0
+        local dir
+        for dir in ~/.virtualenvs/*/; do
+                [[ -d $dir ]] || continue
+                dir=${dir%/}
+                dir=${dir##*/}
+                if [[ $dir == "$2"* ]]; then
+                        COMPREPLY+=("$dir")
+                fi
+        done
+}
+complete -F _venv_names vs vrm
+
+# Tab completion: installed Python versions for the second argument of vc.
+# The first argument is a new name, so nothing is suggested for it.
+function _vc_versions() {
+        COMPREPLY=()
+        [[ $COMP_CWORD -eq 2 ]] || return 0
+        local versions
+        versions=$(uv python list --only-installed 2> /dev/null |
+                sed -nE 's/^cpython-([0-9]+\.[0-9]+)\..*/\1/p' | sort -uV)
+        COMPREPLY=($(compgen -W "$versions" -- "$2"))
+}
+complete -F _vc_versions vc
