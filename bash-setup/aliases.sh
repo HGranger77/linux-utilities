@@ -1,20 +1,14 @@
 ## Bash
 
-alias bashe='vim ~/.bashrc'
-alias bashs='source ~/.bashrc'
+alias be='vim ~/.bashrc'
+alias bs='source ~/.bashrc'
 alias c='clear'
-alias py='python3'
+
+## Python
+
+alias py='python'
 alias pyt='python3 -m pytest'
 
-## Git
+## Kubernetes
 
-alias ga='git add'
-alias gc='git commit -am'
-alias gch='git checkout'
-alias gp='git push'
-alias gf='git fetch'
-alias gpl='git pull'
-alias gb='git branch'
-alias gs='git status'
-
-
+alias k='kubectl'
