@@ -22,7 +22,7 @@ test: ## Run tests
 
 
 ##@ Tools Setup
-.PHONY: setup-eza setup-fzf setup-uv
+.PHONY: setup-eza setup-fzf setup-uv setup-ffmpeg
 
 setup-eza: ## Install eza from its apt repository (uses sudo)
 	sudo apt update
@@ -40,3 +40,7 @@ setup-fzf: ## Install or update fzf in ~/.fzf and enable it for bash
 
 setup-uv: ## Install or update uv, which vc needs
 	script="$$(wget -qO- https://astral.sh/uv/install.sh)" && printf '%s\n' "$$script" | sh
+
+setup-ffmpeg: ## Install ffmpeg with apt (uses sudo)
+	sudo apt update
+	sudo apt install -y ffmpeg
