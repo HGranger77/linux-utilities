@@ -52,12 +52,23 @@ complete -F _venv_names vs vrm
 
 # Tab completion: installed Python versions for the second argument of vc.
 # The first argument is a new name, so nothing is suggested for it.
+# Looks for the interpreters directly, as "uv python list" is slow on WSL.
 function _vc_versions() {
         COMPREPLY=()
         [[ $COMP_CWORD -eq 2 ]] || return 0
-        local versions
-        versions=$(uv python list --only-installed 2> /dev/null |
-                sed -nE 's/^cpython-([0-9]+\.[0-9]+)\..*/\1/p' | sort -uV)
-        COMPREPLY=($(compgen -W "$versions" -- "$2"))
+        local dirs dir python version seen=" "
+        IFS=: read -ra dirs <<< "$PATH"
+        for dir in "${dirs[@]}" "${UV_PYTHON_INSTALL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/uv/python}"/*/bin; do
+                # Directories shared from Windows are slow to read and have no Linux Python
+                [[ $dir == /mnt/* || $dir == /usr/lib/wsl/* ]] && continue
+                for python in "$dir"/python3.[0-9]*; do
+                        version=${python##*/python}
+                        [[ $version =~ ^3\.[0-9]+$ ]] || continue # skips python3.13-config etc.
+                        if [[ -x $python && $version == "$2"* && $seen != *" $version "* ]]; then
+                                seen+="$version "
+                                COMPREPLY+=("$version")
+                        fi
+                done
+        done
 }
 complete -F _vc_versions vc
