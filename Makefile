@@ -22,7 +22,7 @@ test: ## Run tests
 
 
 ##@ Tools Setup
-.PHONY: setup-eza setup-fzf
+.PHONY: setup-eza setup-fzf setup-uv
 
 setup-eza: ## Install eza from its apt repository (uses sudo)
 	sudo apt update
@@ -37,3 +37,6 @@ setup-eza: ## Install eza from its apt repository (uses sudo)
 setup-fzf: ## Install or update fzf in ~/.fzf and enable it for bash
 	if [ -d "$$HOME/.fzf" ]; then git -C "$$HOME/.fzf" pull --ff-only; else git clone --depth 1 https://github.com/junegunn/fzf.git "$$HOME/.fzf"; fi
 	"$$HOME/.fzf/install" --key-bindings --completion --update-rc --no-zsh --no-fish
+
+setup-uv: ## Install or update uv, which vc needs
+	script="$$(wget -qO- https://astral.sh/uv/install.sh)" && printf '%s\n' "$$script" | sh

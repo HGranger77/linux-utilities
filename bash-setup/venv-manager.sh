@@ -1,11 +1,11 @@
-# venv create: vc <name> [python]
-# Uses Python 3.13 unless another interpreter is given.
+# venv create: vc <name> [version]
+# Uses uv (make setup-uv) with Python 3.13 unless another version is given.
 function vc() {
         if [ $1 ]; then
                 if declare -F deactivate > /dev/null; then
                         deactivate
                 fi
-                ${2:-python3.13} -m venv ~/.virtualenvs/$1 &&
+                uv venv --seed --python ${2:-3.13} ~/.virtualenvs/$1 &&
                 . ~/.virtualenvs/$1/bin/activate
         fi
 }
