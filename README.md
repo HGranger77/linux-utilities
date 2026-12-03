@@ -6,8 +6,10 @@ Bash aliases, virtual environment commands and tool installers for Ubuntu, used 
 
 ```
 .
-├── Makefile                 # Tool installers (make help)
+├── Makefile                 # Shell setup and tool installers (make help)
 ├── bash-setup/
+│   ├── bashrc.sh            # Loaded by ~/.bashrc: loads the scripts below, activates a venv
+│   ├── profile.sh           # Loaded by ~/.profile: venv commands and activation for login shells
 │   ├── aliases.sh           # General aliases
 │   ├── git-aliases.sh       # Git aliases with tab completion
 │   ├── venv-manager.sh      # vc, vs, vls, vrm with tab completion
@@ -37,67 +39,22 @@ make setup-fzf     # fuzzy search
 make setup-ffmpeg
 ```
 
-### 3. Tell your shell where the repository is
-
-From the repository folder, add its path to `~/.env`:
+### 3. Set up your shell
 
 ```bash
-echo "LINUX_UTILS_PATH=\"$PWD\"" >> ~/.env
+make setup-shell
 ```
 
-### 4. Load the scripts from `~/.bashrc`
+This saves the repository's path as `LINUX_UTILS_PATH` in `~/.env`, and adds a short loader to the end of `~/.bashrc` and `~/.profile`:
 
-Add this at the end of `~/.bashrc`. It must come after bash completion is loaded (the Ubuntu default file already does that) and after any other `PATH` changes.
+- `~/.bashrc` loads `bash-setup/bashrc.sh`: the venv commands, aliases and Git aliases, then activates an environment.
+- `~/.profile` loads `bash-setup/profile.sh` in bash login shells: the venv commands, then activates the environment again so it comes first on `PATH`.
 
-<!-- bashrc -->
-```bash
-# Load local paths, then the venv commands and aliases from linux-utilities
-[ -f ~/.env ] && . ~/.env
-if [ -d "$LINUX_UTILS_PATH/bash-setup" ]; then
-    . "$LINUX_UTILS_PATH/bash-setup/venv-manager.sh"
-    . "$LINUX_UTILS_PATH/bash-setup/aliases.sh"
-    . "$LINUX_UTILS_PATH/bash-setup/git-aliases.sh"
-fi
+It is safe to run again: it skips anything already set up, and keeps an existing `LINUX_UTILS_PATH`. If you move the repository, update `~/.env`.
 
-# Keep an already active venv, otherwise activate "base".
-# This stays last so that nothing above is put ahead of the venv on PATH.
-if [ -n "$VIRTUAL_ENV" ] && [ -f "$VIRTUAL_ENV/bin/activate" ]; then
-    . "$VIRTUAL_ENV/bin/activate"
-elif [ -f ~/.virtualenvs/base/bin/activate ]; then
-    . ~/.virtualenvs/base/bin/activate
-fi
-```
+Keep the loader at the end of `~/.bashrc`, after bash completion and any other `PATH` changes.
 
-### 5. Do the same for login shells in `~/.profile`
-
-`~/.profile` changes `PATH` after it loads `~/.bashrc`, which can put other programs ahead of the active environment. Add this at the end of `~/.profile`:
-
-<!-- profile -->
-```bash
-# Load local paths, the venv commands and a venv, as ~/.bashrc does (bash only)
-if [ -n "$BASH_VERSION" ]; then
-    [ -f ~/.env ] && . ~/.env
-    if [ -f "$LINUX_UTILS_PATH/bash-setup/venv-manager.sh" ]; then
-        . "$LINUX_UTILS_PATH/bash-setup/venv-manager.sh"
-    fi
-
-    # Keep an already active venv, otherwise activate "base"
-    venv="${VIRTUAL_ENV:-$HOME/.virtualenvs/base}"
-    if [ -f "$venv/bin/activate" ]; then
-        # ~/.bashrc may have activated it before the PATH changes above. Take it
-        # off PATH and activate it again, so it ends up first without undoing them.
-        PATH=":$PATH:"
-        PATH="${PATH//":$venv/bin:"/:}"
-        PATH="${PATH#:}"
-        PATH="${PATH%:}"
-        unset _OLD_VIRTUAL_PATH
-        . "$venv/bin/activate"
-    fi
-    unset venv
-fi
-```
-
-### 6. Create the `base` environment
+### 4. Create the `base` environment
 
 Open a new terminal, then run:
 
@@ -165,6 +122,7 @@ Run `make help` to list all targets. The `build`, `clean` and `test` targets are
 
 | Target | Does |
 |---|---|
+| `make setup-shell` | Sets `LINUX_UTILS_PATH` in `~/.env` and loads `bash-setup` from `~/.bashrc` and `~/.profile` |
 | `make setup-uv` | Installs or updates uv with its official installer, which may edit your shell startup files |
 | `make setup-eza` | Installs eza from its apt repository (uses `sudo`) |
 | `make setup-fzf` | Installs or updates fzf in `~/.fzf` and enables it in `~/.bashrc` |
