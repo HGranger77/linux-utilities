@@ -22,7 +22,24 @@ test: ## Run tests
 
 
 ##@ Tools Setup
-.PHONY: setup-eza setup-fzf setup-uv setup-ffmpeg
+.PHONY: setup-shell setup-eza setup-fzf setup-uv setup-ffmpeg
+
+setup-shell: ## Save this folder's path in ~/.env and load bash-setup from ~/.bashrc and ~/.profile
+	@if grep -qs '^LINUX_UTILS_PATH=' "$$HOME/.env"; then \
+		echo "~/.env already sets LINUX_UTILS_PATH: $$(grep '^LINUX_UTILS_PATH=' "$$HOME/.env" | tail -1)"; \
+	else \
+		printf 'LINUX_UTILS_PATH="%s"\n' "$(CURDIR)" >> "$$HOME/.env"; \
+		echo "Added LINUX_UTILS_PATH to ~/.env"; \
+	fi
+	@for f in bashrc profile; do \
+		if grep -qsF "bash-setup/$$f.sh" "$$HOME/.$$f"; then \
+			echo "~/.$$f already loads bash-setup/$$f.sh"; \
+		else \
+			printf '\n# linux-utilities (make setup-shell)\n[ -f ~/.env ] && . ~/.env\nif [ -n "$$BASH_VERSION" ] && [ -f "$$LINUX_UTILS_PATH/bash-setup/%s.sh" ]; then\n    . "$$LINUX_UTILS_PATH/bash-setup/%s.sh"\nfi\n' $$f $$f >> "$$HOME/.$$f"; \
+			echo "Added bash-setup/$$f.sh to ~/.$$f"; \
+		fi; \
+	done
+	@echo "Open a new terminal to use it."
 
 setup-eza: ## Install eza from its apt repository (uses sudo)
 	sudo apt update
