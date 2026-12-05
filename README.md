@@ -130,6 +130,18 @@ Run `make help` to list all targets. The `build`, `clean` and `test` targets are
 
 With fzf, **Ctrl-R** searches command history, **Ctrl-T** picks a file, and `cd **` followed by **Tab** picks a directory. Run `source ~/.bashrc` or open a new terminal after installing it.
 
+## Windows folders on PATH (WSL)
+
+WSL adds your Windows `PATH` to Linux, and searching those folders makes Tab completion of command names slow. To keep only some of them, list the folders in `~/.env`, separated by `:`:
+
+```bash
+WINDOWS_PATH_KEEP="/mnt/c/Users/<you>/AppData/Local/Programs/Microsoft VS Code/bin:/mnt/c/Program Files/Docker/Docker/resources/bin"
+```
+
+New interactive shells then drop every other `/mnt/...` folder from `PATH`. Programs in dropped folders still run by their full path, such as `/mnt/c/WINDOWS/explorer.exe .`. Set it to `""` to drop them all, or remove the line to keep them all.
+
+Copy folder names exactly as `echo "$PATH" | tr : '\n'` prints them, including any trailing `/`.
+
 ## Updating
 
 The scripts load straight from your clone, so pull and reload:
